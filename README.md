@@ -8,13 +8,13 @@ Desenvolvido no âmbito da unidade curricular de **Algoritmia e Programação** 
 
 ## 👥 Grupo e Distribuição de Tarefas
 
-| Membro | Nº de Aluno | Tarefas Obrigatórias | Tarefas Extras |
-| :--- | :---: | :--- | :--- |
-| **José Castro**  | `[Nº]` | 1 (Load), 8 (Fire Spread - 1 step),13 (Report File) |
-| **Tiago Rbeiro**  | `[Nº]` | 2 (Display), 10 (Multi-day Evolution), 14 (Firefighting Teams) |
-| **Miguel Bernardes**  | `[Nº]` | 3 (Risk Map), 7 (Watchtower), 11 (Evacuation Route), 16 (Firebreak Test) |
-| **Manuel Taboada**  | `[Nº]` | 4 (Weather Adjustment), 9 (Full Simulation) 12 (Fuel Clusters)|
-| **Vitor Amorim**  | `[Nº]` | 5 (Statistics), 6 (Firebreak Candidates) 15 (Safest Crossing Route)|
+| Membro | Nº de Aluno | Tarefas  |
+| :--- | :---: | :--- | 
+| **José Castro**  | `[Nº 55783]` | 1 (Load), 8 (Fire Spread - 1 step),13 (Report File) |
+| **Tiago Rbeiro**  | `[Nº 55252] ` | 2 (Display), 10 (Multi-day Evolution), 14 (Firefighting Teams) |
+| **Miguel Bernardes**  | `[Nº 56017]` | 3 (Risk Map), 7 (Watchtower), 11 (Evacuation Route), 16 (Firebreak Test) |
+| **Manuel Taboada**  | `[Nº 55349]` | 4 (Weather Adjustment), 9 (Full Simulation) 12 (Fuel Clusters)|
+| **Vitor Amorim**  | `[Nº55612]` | 5 (Statistics), 6 (Firebreak Candidates) 15 (Safest Crossing Route)|
 
 ---
 
