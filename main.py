@@ -1,3 +1,0 @@
-print("Seja bem vindo!")
-
-
