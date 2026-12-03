@@ -10,9 +10,9 @@ Desenvolvido no âmbito da unidade curricular de **Algoritmia e Programação** 
 
 | Membro | Nº de Aluno | Tarefas  |
 | :--- | :---: | :--- | 
-| **José Castro**  | `[Nº 55783]` | 1 (Load), 8 (Fire Spread - 1 step),13 (Report File) |
-| **Tiago Rbeiro**  | `[Nº 55252] ` | 2 (Display), 10 (Multi-day Evolution), 14 (Firefighting Teams) |
-| **Miguel Bernardes**  | `[Nº 56017]` | 3 (Risk Map), 7 (Watchtower), 11 (Evacuation Route), 16 (Firebreak Test) |
+| **José Castro**  | `[Nº 55783]` | 1 (Load), 8 (Fire Spread - 1 step),13 (Report File), 16 (Firebreak Test) |
+| **Tiago Ribeiro**  | `[Nº 55252] ` | 2 (Display), 10 (Multi-day Evolution), 14 (Firefighting Teams) |
+| **Miguel Bernardes**  | `[Nº 56017]` | 3 (Risk Map), 7 (Watchtower), 11 (Evacuation Route) |
 | **Manuel Taboada**  | `[Nº 55349]` | 4 (Weather Adjustment), 9 (Full Simulation) 12 (Fuel Clusters)|
 | **Vitor Amorim**  | `[Nº55612]` | 5 (Statistics), 6 (Firebreak Candidates) 15 (Safest Crossing Route)|
 
