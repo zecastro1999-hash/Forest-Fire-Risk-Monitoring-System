@@ -1,5 +1,5 @@
 import os
-from Jose_Castro.T1 import ler_ficheiro
+from José_Castro.T1 import ler_ficheiro
 
 
 def obter_nivel_risco(valor):
