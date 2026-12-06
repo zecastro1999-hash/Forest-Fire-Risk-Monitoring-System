@@ -1,6 +1,7 @@
 # Assume que já tens importadas/definidas as funções da Tarefa 8:
 # nivel_risco, criar_matriz_arder, copiar_matriz, deslocamento_vento, propagar_um_passo
 
+from José_Castro.T8 import nivel_risco, criar_matriz_arder, copiar_matriz, deslocamento_vento, propagar_um_passo
 
 def simulacao_completa(matriz, ignicao, vento):
     
