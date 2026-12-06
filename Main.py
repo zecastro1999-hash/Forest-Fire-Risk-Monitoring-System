@@ -50,7 +50,10 @@ def formatar_matriz(matriz):
 
     resultado = []
     for fila in linhas_texto:
-        resultado.append(" ".join(celula.rjust(largura) for celula in fila))
+        celulas_alinhadas = []
+        for celula in fila:
+            celulas_alinhadas.append(celula.rjust(largura))
+        resultado.append(" ".join(celulas_alinhadas))
     return "\n".join(resultado)
 
 
@@ -181,7 +184,7 @@ def tarefa_load(cabecalho_atual, matriz_atual):
 
 # ===== TAREFA 2: Display (Tiago Ribeiro) =====
 
-def display_matrix(header, matrix):
+def display_matrix(matrix):
     """Imprime a matriz alinhada à direita em colunas de largura uniforme."""
     if not matrix or not matrix[0]:
         print("Error: no matrix loaded.")
@@ -208,9 +211,9 @@ def tarefa_mapa_risco(matriz):
 
 # ===== TAREFA 4: Weather Adjustment (Manuel Taboada) =====
 
-def tarefa_ajuste_meteorologico(cabecalho, matriz):
+def tarefa_ajuste_meteorologico(matriz):
     """Aplica um ajuste percentual p às células combustíveis com arredondamento half-up."""
-    if cabecalho is None or not matriz or not matriz[0]:
+    if not matriz or not matriz[0]:
         print("Error: no matrix loaded.")
         return
 
@@ -243,7 +246,7 @@ def tarefa_ajuste_meteorologico(cabecalho, matriz):
     else:
         print(f"Adjustment of {percentagem}% applied.")
 
-    display_matrix(cabecalho, matriz)
+    display_matrix(matriz)
     print("Risk map:")
     tarefa_mapa_risco(matriz)
 
@@ -298,9 +301,9 @@ def formatar_estatisticas(matriz):
     return linhas
 
 
-def tarefa_estatisticas(cabecalho, matriz):
+def tarefa_estatisticas(matriz):
     """Imprime as estatísticas da matriz carregada."""
-    if matriz is None or cabecalho is None:
+    if not matriz or not matriz[0]:
         print("Error: no file loaded.")
         return
 
@@ -346,9 +349,9 @@ def encontrar_aceiros(matriz):
     return linhas, colunas
 
 
-def tarefa_aceiros(cabecalho, matriz):
+def tarefa_aceiros(matriz):
     """Lista linhas e colunas candidatas a aceiro natural."""
-    if matriz is None or cabecalho is None:
+    if not matriz or not matriz[0]:
         print("Error: no file loaded.")
         return
 
@@ -738,7 +741,10 @@ def tarefa_rota_evacuacao(matriz, linha_vila=None, coluna_vila=None):
     if fronteiras_minimas:
         melhor_destino = min(fronteiras_minimas)
         melhor_caminho = caminhos[melhor_destino]
-        print("Route:", " -> ".join(str(p) for p in melhor_caminho))
+        posicoes_texto = []
+        for p in melhor_caminho:
+            posicoes_texto.append(str(p))
+        print("Route:", " -> ".join(posicoes_texto))
         print("Steps:", len(melhor_caminho) - 1)
         return
 
@@ -926,9 +932,9 @@ def encontrar_melhor_celula(matriz):
     return melhor_pos, max_vizinhos
 
 
-def tarefa_equipas_combate(cabecalho, matriz):
+def tarefa_equipas_combate(matriz):
     """Posiciona até N equipas numa cópia da matriz, criando aceiros (-1)."""
-    if matriz is None or cabecalho is None:
+    if not matriz or not matriz[0]:
         print("Error: no file loaded.")
         return
 
@@ -1027,9 +1033,9 @@ def travessia_mais_segura(matriz):
     return None
 
 
-def tarefa_travessia_segura(cabecalho, matriz):
+def tarefa_travessia_segura(matriz):
     """Imprime a rota de travessia mais segura Oeste -> Este."""
-    if matriz is None or cabecalho is None:
+    if not matriz or not matriz[0]:
         print("Error: no file loaded.")
         return
 
@@ -1039,8 +1045,11 @@ def tarefa_travessia_segura(cabecalho, matriz):
         return
 
     perigo, caminho = resultado
+    posicoes_texto = []
+    for r, c in caminho:
+        posicoes_texto.append(f"({r}, {c})")
     print(f"Minimum danger: {perigo}")
-    print("Route: " + " -> ".join(f"({r}, {c})" for r, c in caminho))
+    print("Route: " + " -> ".join(posicoes_texto))
 
 
 # ===== TAREFA 16: Firebreak Test (José Castro) =====
@@ -1193,36 +1202,37 @@ def main():
             cabecalho, matriz = tarefa_load(cabecalho, matriz)
         elif opcao == "10":
             tarefa_evolucao_multidia()
-        elif cabecalho is None or matriz is None:
-            print("Error: no file loaded. Please load a file first (option 1).")
-        elif opcao == "2":
-            display_matrix(cabecalho, matriz)
-        elif opcao == "3":
-            tarefa_mapa_risco(matriz)
-        elif opcao == "4":
-            tarefa_ajuste_meteorologico(cabecalho, matriz)
-        elif opcao == "5":
-            tarefa_estatisticas(cabecalho, matriz)
-        elif opcao == "6":
-            tarefa_aceiros(cabecalho, matriz)
-        elif opcao == "7":
-            tarefa_torre_vigia(matriz)
-        elif opcao == "8":
-            tarefa_fire_spread(matriz)
-        elif opcao == "9":
-            tarefa_full_simulation(matriz)
-        elif opcao == "11":
-            tarefa_rota_evacuacao(matriz)
-        elif opcao == "12":
-            tarefa_fuel_clusters(matriz)
-        elif opcao == "13":
-            tarefa_report_file(cabecalho, matriz)
-        elif opcao == "14":
-            tarefa_equipas_combate(cabecalho, matriz)
-        elif opcao == "15":
-            tarefa_travessia_segura(cabecalho, matriz)
-        elif opcao == "16":
-            tarefa_firebreak_test(matriz)
+        elif opcao in ("2", "3", "4", "5", "6", "7", "8", "9", "11", "12", "13", "14", "15", "16"):
+            if cabecalho is None or matriz is None:
+                print("Error: no file loaded. Please load a file first (option 1).")
+            elif opcao == "2":
+                display_matrix(matriz)
+            elif opcao == "3":
+                tarefa_mapa_risco(matriz)
+            elif opcao == "4":
+                tarefa_ajuste_meteorologico(matriz)
+            elif opcao == "5":
+                tarefa_estatisticas(matriz)
+            elif opcao == "6":
+                tarefa_aceiros(matriz)
+            elif opcao == "7":
+                tarefa_torre_vigia(matriz)
+            elif opcao == "8":
+                tarefa_fire_spread(matriz)
+            elif opcao == "9":
+                tarefa_full_simulation(matriz)
+            elif opcao == "11":
+                tarefa_rota_evacuacao(matriz)
+            elif opcao == "12":
+                tarefa_fuel_clusters(matriz)
+            elif opcao == "13":
+                tarefa_report_file(cabecalho, matriz)
+            elif opcao == "14":
+                tarefa_equipas_combate(matriz)
+            elif opcao == "15":
+                tarefa_travessia_segura(matriz)
+            elif opcao == "16":
+                tarefa_firebreak_test(matriz)
         else:
             print("Invalid option. Please choose between 0 and 16.")
 
