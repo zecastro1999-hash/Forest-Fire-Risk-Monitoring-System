@@ -1,28 +1,14 @@
-# Assume que já tens importadas/definidas as funções da Tarefa 8:
-# nivel_risco, criar_matriz_arder, copiar_matriz, deslocamento_vento, propagar_um_passo
+import os
+import sys
 
-from José_Castro.T8 import nivel_risco, criar_matriz_arder, copiar_matriz, deslocamento_vento, propagar_um_passo
+_BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+for _pasta in ("José_Castro", "Manuel Taboada"):
+    _caminho = os.path.join(_BASE_DIR, _pasta)
+    if _caminho not in sys.path:
+        sys.path.append(_caminho)
 
-def simulacao_completa(matriz, ignicao, vento):
-    
-    # Corre a propagação passo a passo até o fogo parar de espalhar.
-    # Devolve a matriz booleana final de células a arder.
-    # (Mesmo motor que o Manel vai usar na Tarefa 9!)
-    
-    num_linhas = len(matriz)
-    num_colunas = len(matriz[0])
-
-    a_arder = criar_matriz_arder(num_linhas, num_colunas)
-    ig_r, ig_c = ignicao
-    a_arder[ig_r][ig_c] = True
-
-    while True:
-        novo_a_arder = propagar_um_passo(matriz, a_arder, vento)
-        if novo_a_arder == a_arder:
-            break
-        a_arder = novo_a_arder
-
-    return a_arder
+from T8 import nivel_risco, copiar_matriz, deslocamento_vento
+from T9 import simular_incendio
 
 
 def aplicar_aceiro(matriz, tipo, indice):
@@ -130,12 +116,12 @@ def tarefa_firebreak_test(matriz):
     aldeia = (v_r, v_c)
 
     # 6. Simulação 1: matriz original (sem aceiro)
-    final_sem = simulacao_completa(matriz, ignicao, vento)
+    final_sem, _ = simular_incendio(matriz, ig_r, ig_c, vento)
     arde_sem = aldeia_arde(matriz, final_sem, aldeia)
 
     # 7. Simulação 2: cópia com o aceiro aplicado
     matriz_com_aceiro = aplicar_aceiro(matriz, tipo, indice)
-    final_com = simulacao_completa(matriz_com_aceiro, ignicao, vento)
+    final_com, _ = simular_incendio(matriz_com_aceiro, ig_r, ig_c, vento)
     arde_com = aldeia_arde(matriz_com_aceiro, final_com, aldeia)
 
     # 8. Imprimir resultados exatamente no formato pedido

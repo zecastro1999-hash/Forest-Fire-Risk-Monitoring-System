@@ -22,13 +22,13 @@ Desenvolvido no âmbito da unidade curricular de **Algoritmia e Programação** 
 
 * **Python 3.10+** (apenas biblioteca standard — não requer instalação de pacotes externos).
 
-Para arrancar o programa a partir da pasta do código:
+Para arrancar o programa a partir da raiz do projeto:
 
 ```bash
-python main.py
+python Main.py
 ```
 
-*(Em Linux/macOS, usar `python3 main.py`.)*
+*(Em Linux/macOS, usar `python3 Main.py`.)*
 
 Ao executar, surge um menu interativo com as opções **1 a 16** e **0** para sair. Todas as tarefas que dependem de dados exigem que um ficheiro válido seja carregado primeiro através da opção **1** (à exceção da opção **10**, que lê diretamente uma pasta de ficheiros).
 
@@ -36,17 +36,23 @@ Ao executar, surge um menu interativo com as opções **1 a 16** e **0** para sa
 
 ## 📂 Estrutura do Projeto
 
-O código está modularizado por responsabilidade e **não utiliza variáveis globais** — o estado atual (`header` e `matrix`) é gerido dentro da função `main()` e passado por parâmetro às funções.
+O programa principal `Main.py` é **totalmente autónomo** (apenas biblioteca standard do Python, sem imports externos nem variáveis globais) — o estado atual (`cabecalho` e `matriz`) é gerido dentro da função `main()` e passado por parâmetro às funções.
 
 ```text
-Code/
-├── main.py                # Menu principal e gestão de estado (sem globais)
-├── utils.py               # Funções auxiliares partilhadas (níveis de risco, leitura de coordenadas, cópia de matrizes)
-├── io_tasks.py            # Tarefas 1, 2, 3, 10 e 13 (leitura, visualização e exportação)
-├── analysis_tasks.py      # Tarefas 4, 5, 6 e 7 (ajustes, estatísticas e análise espacial)
-├── simulation_tasks.py    # Tarefas 8, 9, 14 e 16 (propagação de incêndio e combate)
-├── graph_tasks.py         # Tarefas 11, 12 e 15 (evacuação, clusters e travessia segura)
-├── data/                  # Ficheiros de teste (ex.: Valbom.txt, pasta Evolucao_Valbom/)
+Forest-Fire-Risk-Monitoring-System/
+├── Main.py                # Programa principal autónomo (auxiliares, Tarefas 1–16 e menu)
+├── checkpoint/            # Ficheiros individuais autónomos para o checkpoint do Moodle
+│   ├── T1_Jose_Castro_55783.py
+│   ├── T2_Tiago_Ribeiro_55252.py
+│   ├── T3_Miguel_Bernardes_56017.py
+│   ├── T4_Manuel_Taboada_55349.py
+│   └── T5_Vitor_Amorim_55612.py
+├── data/                  # Ficheiros de teste (Valboom.txt, dia1.txt, dia2.txt)
+├── José_Castro/           # Módulos individuais originais (T1, T8, T13, T16)
+├── Tiago_Ribeiro/         # Módulos individuais originais (T2, T10, T14)
+├── Miguel Bernardes/      # Módulos individuais originais (T3, T7, T11)
+├── Manuel Taboada/        # Módulos individuais originais (T4, T9, T12)
+├── Vitor Amorim/          # Módulos individuais originais (T5, T6, T15)
 └── README.md              # Este ficheiro
 ```
 

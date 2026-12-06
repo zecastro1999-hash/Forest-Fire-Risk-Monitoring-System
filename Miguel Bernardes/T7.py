@@ -1,14 +1,22 @@
 
-def tarefa_torre_vigia(matriz, K):
+def tarefa_torre_vigia(matriz, K=None):
 
     # Obter o numero de linhas e colunas
     numero_linhas = len(matriz)
     numero_colunas = len(matriz[0])
 
+    # Pedir K ao utilizador se não tiver sido passado por parâmetro
+    if K is None:
+        entrada = input("Window size K: ").strip()
+        try:
+            K = int(entrada)
+        except ValueError:
+            print(f"Invalid K: it must be odd, at least 1 and at most {min(numero_linhas, numero_colunas)}.")
+            return
+
     # Verificar se K e valido
     if K < 1 or K % 2 == 0 or K > numero_linhas or K > numero_colunas:
-        print("Invalid K: it must be odd, at least 1 and at most",
-              min(numero_linhas, numero_colunas))
+        print(f"Invalid K: it must be odd, at least 1 and at most {min(numero_linhas, numero_colunas)}.")
         return
 
     # Guardar a melhor media encontrada

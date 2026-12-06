@@ -9,10 +9,10 @@ def ler_ficheiro(nome_ficheiro):
         with open(nome_ficheiro, "r", encoding="utf-8") as ficheiro:
             linhas_cruas = ficheiro.readlines()
     except FileNotFoundError:
-        print(f"Erro: ficheiro ",{nome_ficheiro}," não foi encontrado.")
+        print(f"Erro: ficheiro '{nome_ficheiro}' não foi encontrado.")
         return None, None
     except OSError:
-        print(f"Erro: não foi possível ler o ficheiro ", {nome_ficheiro},".")
+        print(f"Erro: não foi possível ler o ficheiro '{nome_ficheiro}'.")
         return None, None
 
     # 2 Limpar espaços/'\n' das pontas e ignorar linhas vazias
@@ -40,7 +40,7 @@ def ler_ficheiro(nome_ficheiro):
     hora = partes_cabecalho[2].strip()
 
     if regiao == "" or data == "" or hora == "":
-        print("Erro: os espaços no cabeçlho não podem estar vazios.")
+        print("Erro: os espaços no cabeçalho não podem estar vazios.")
         return None, None
 
     cabecalho = (regiao, data, hora)
@@ -75,7 +75,7 @@ def ler_ficheiro(nome_ficheiro):
         tokens = linhas_matriz[r].split()
 
         if len(tokens) != num_colunas:
-            print(f"Erro: linha {r} tem {len(tokens)} valores invés de {num_colunas}.")
+            print(f"Erro: linha {r} tem {len(tokens)} valores em vez de {num_colunas}.")
             return None, None
 
         linha_atual = []

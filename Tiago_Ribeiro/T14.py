@@ -1,19 +1,15 @@
-from Tiago_Ribeiro.T2 import display_matrix
+import os
+import sys
 
+_BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+for _pasta in ("José_Castro", "Tiago_Ribeiro", "Miguel Bernardes"):
+    _caminho = os.path.join(_BASE_DIR, _pasta)
+    if _caminho not in sys.path:
+        sys.path.append(_caminho)
 
-def copiar_matriz(matriz):
-    # Cria uma cópia independente da matriz (sem alterar a original)
-    copia = []
-    r = 0
-    while r < len(matriz):
-        linha_copia = []
-        c = 0
-        while c < len(matriz[r]):
-            linha_copia.append(matriz[r][c])
-            c += 1
-        copia.append(linha_copia)
-        r += 1
-    return copia
+from T2 import formatar_matriz
+from T3 import tarefa_mapa_risco
+from T8 import copiar_matriz
 
 
 def contar_vizinhos_risco_alto(matriz, r, c):
@@ -38,6 +34,32 @@ def contar_vizinhos_risco_alto(matriz, r, c):
     return contador
 
 
+def aplicar_contencao(matriz, r, c):
+    # Converte a célula (r, c) e todos os seus vizinhos (8 direções) de nível H, V ou X em -1.
+    # Devolve o número total de células contidas.
+    num_linhas = len(matriz)
+    num_colunas = len(matriz[0])
+
+    matriz[r][c] = -1
+    contidas = 1
+
+    dr = -1
+    while dr <= 1:
+        dc = -1
+        while dc <= 1:
+            if dr != 0 or dc != 0:
+                nr = r + dr
+                nc = c + dc
+                if 0 <= nr < num_linhas and 0 <= nc < num_colunas:
+                    if matriz[nr][nc] >= 40:
+                        matriz[nr][nc] = -1
+                        contidas += 1
+            dc += 1
+        dr += 1
+
+    return contidas
+
+
 def encontrar_melhor_celula(matriz):
     # Procura a célula combustível (valor >= 0) com mais vizinhos H, V ou X.
     # Desempate: menor linha, depois menor coluna (ordem row-major).
@@ -45,7 +67,7 @@ def encontrar_melhor_celula(matriz):
     num_colunas = len(matriz[0])
 
     melhor_pos = None
-    max_vizinhos = -1
+    max_vizinhos = 0
 
     r = 0
     while r < num_linhas:
@@ -81,32 +103,22 @@ def tarefa_equipas_combate(cabecalho, matriz):
         return
 
     matriz_copia = copiar_matriz(matriz)
-    equipas_posicionadas = []
 
     equipa = 1
     while equipa <= n_equipas:
         melhor_pos, num_vizinhos = encontrar_melhor_celula(matriz_copia)
 
-        # Para se não existirem mais células combustíveis disponíveis
-        if melhor_pos is None:
-            print("Aviso: não existem mais células combustíveis disponíveis.")
+        # Para se não existirem mais células com vizinhos H, V ou X
+        if melhor_pos is None or num_vizinhos == 0:
+            print("No more containment needed.")
             break
 
         r, c = melhor_pos
-        valor_anterior = matriz_copia[r][c]
-        matriz_copia[r][c] = -1  # Cria faixa de contenção na cópia
-        equipas_posicionadas.append((equipa, r, c, valor_anterior, num_vizinhos))
+        contidas = aplicar_contencao(matriz_copia, r, c)
+        print(f"Team {equipa} at ({r}, {c}): {contidas} cells contained")
         equipa += 1
 
-    print("\n=== Posicionamento de Equipas de Combate ===")
-    if len(equipas_posicionadas) == 0:
-        print("Nenhuma equipa foi posicionada.")
-    else:
-        i = 0
-        while i < len(equipas_posicionadas):
-            num_eq, r, c, val_ant, viz = equipas_posicionadas[i]
-            print(f"  Equipa {num_eq}: célula ({r}, {c}) [índice anterior: {val_ant}, vizinhos H/V/X: {viz}] -> convertida em '--'")
-            i += 1
-
-        print("\nMatriz resultante com as faixas de contenção (cópia):")
-        display_matrix(cabecalho, matriz_copia)
+    print("Final matrix:")
+    print(formatar_matriz(matriz_copia))
+    print("Risk map:")
+    tarefa_mapa_risco(matriz_copia)
