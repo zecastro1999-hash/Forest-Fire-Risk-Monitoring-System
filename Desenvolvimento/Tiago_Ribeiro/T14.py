@@ -7,7 +7,7 @@ for _pasta in ("José_Castro", "Tiago_Ribeiro", "Miguel Bernardes"):
     if _caminho not in sys.path:
         sys.path.append(_caminho)
 
-from T2 import formatar_matriz
+from Desenvolvimento.Tiago_Ribeiro.T2 import formatar_matriz
 from T3 import tarefa_mapa_risco
 from T8 import copiar_matriz
 

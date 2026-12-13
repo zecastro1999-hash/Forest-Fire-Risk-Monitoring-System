@@ -7,7 +7,7 @@ for _pasta in ("José_Castro", "Manuel Taboada"):
     if _caminho not in sys.path:
         sys.path.append(_caminho)
 
-from T8 import nivel_risco, copiar_matriz, deslocamento_vento
+from Desenvolvimento.José_Castro.T8 import nivel_risco, copiar_matriz, deslocamento_vento
 from T9 import simular_incendio
 
 
