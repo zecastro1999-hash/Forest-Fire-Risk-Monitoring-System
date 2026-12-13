@@ -2,13 +2,13 @@ import os
 import sys
 
 _BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-for _pasta in ("José_Castro", "Vitor Amorim"):
+for _pasta in ("José_Castro", "Vitor_Amorim"):
     _caminho = os.path.join(_BASE_DIR, _pasta)
     if _caminho not in sys.path:
         sys.path.append(_caminho)
 
-from T1 import ler_ficheiro
-from T5 import nivel_risco
+from José_Castro.T1 import ler_ficheiro
+from Vitor_Amorim.T5 import nivel_risco
 
 
 def ordenar_registos_cronologicamente(registos):
@@ -101,7 +101,7 @@ def top_3_maiores_subidas(matriz_inicial, matriz_final):
 
 
 def tarefa_evolucao_multidia():
-    # Tarefa 10 (Multi-day Evolution):
+    # Tarefa 10 (Evolução Multidia):
     # Lê todos os .txt de uma pasta, ordena cronologicamente e analisa a evolução.
     pasta = input("Caminho da pasta (ex: data/Evolucao_Valbom): ").strip()
 
@@ -128,7 +128,7 @@ def tarefa_evolucao_multidia():
                     dimensoes_esperadas = dims
                     registos.append((nome, cabecalho, matriz))
                 elif dims != dimensoes_esperadas:
-                    print(f"Error: file '{nome}' has dimensions {dims[0]} x {dims[1]} instead of {dimensoes_esperadas[0]} x {dimensoes_esperadas[1]}.")
+                    print(f"Erro: o ficheiro '{nome}' tem dimensões {dims[0]} x {dims[1]} em vez de {dimensoes_esperadas[0]} x {dimensoes_esperadas[1]}.")
                     return
                 else:
                     registos.append((nome, cabecalho, matriz))
@@ -141,7 +141,7 @@ def tarefa_evolucao_multidia():
     # Ordenar registos cronologicamente
     registos = ordenar_registos_cronologicamente(registos)
 
-    print("Measurements in chronological order:")
+    print("Medições por ordem cronológica:")
     k = 0
     while k < len(registos):
         nome_fich, cab, _ = registos[k]
@@ -154,10 +154,10 @@ def tarefa_evolucao_multidia():
         _, cab_ant, mat_ant = registos[k]
         _, cab_seg, mat_seg = registos[k + 1]
         pct = comparar_niveis_consecutivos(mat_ant, mat_seg)
-        print(f"Change {cab_ant[1]} {cab_ant[2]} -> {cab_seg[1]} {cab_seg[2]}: {pct:.2f}% of cells changed level")
+        print(f"Alteração {cab_ant[1]} {cab_ant[2]} -> {cab_seg[1]} {cab_seg[2]}: {pct:.2f}% das células mudaram de nível")
         k += 1
 
-    print("Top 3 rises from the first to the last measurement:")
+    print("Top 3 maiores subidas da primeira para a última medição:")
     matriz_primeira = registos[0][2]
     matriz_ultima = registos[-1][2]
     top3 = top_3_maiores_subidas(matriz_primeira, matriz_ultima)

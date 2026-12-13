@@ -1,0 +1,23 @@
+Report - Valbom - 2026/07/14 15:30
+Matrix:
+ 18  27  38  -- 101 132 108 120
+ 12  21  50  -- 113 135 117 113
+  8  17  57  33 122 128 101 102
+ 14  --  --  --  --  42  --  --
+  9  20  53  87  93 116  62  29
+  5  11  32  66 104 125  83  39
+Symbol map (. L, : M, + H, * V, # X, ~ non-combustible):
+. : : ~ # # # #
+. : + ~ # # # #
+. . + : # # # #
+. ~ ~ ~ ~ + ~ ~
+. : + # # # * :
+. . : * # # # :
+Statistics:
+L (Low): 20.00%
+M (Moderate): 20.00%
+H (High): 10.00%
+V (Very high): 5.00%
+X (Maximum): 45.00%
+Average of combustible cells: 66.58
+Maximum value: 135 at (1, 5)
