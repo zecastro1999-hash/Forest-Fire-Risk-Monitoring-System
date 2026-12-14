@@ -3,8 +3,8 @@ import os
 
 # ===== FUNÇÕES AUXILIARES =====
 
+# devolve a letra do nível de risco correspondente ao valor
 def nivel_risco(valor):
-    """Devolve a letra do nível de risco correspondente ao valor da célula."""
     if valor == -1:
         return "."
     if valor <= 19:
@@ -18,27 +18,28 @@ def nivel_risco(valor):
     return "X"
 
 
+# faz uma cópia independente da matriz para não alterar a original
 def copiar_matriz(matriz):
-    """Cria uma cópia independente de uma matriz (sem alterar a original)."""
     copia = []
     for linha in matriz:
         copia.append(linha[:])
     return copia
 
 
+# cria uma grelha booleana toda a False para marcar células a arder
 def criar_matriz_arder(num_linhas, num_colunas):
-    """Cria uma matriz booleana num_linhas x num_colunas inicializada a False."""
     a_arder = []
     for _ in range(num_linhas):
         a_arder.append([False] * num_colunas)
     return a_arder
 
 
+# formata a matriz em colunas alinhadas à direita ('--' para -1)
 def formatar_matriz(matriz):
-    """Formata a matriz alinhada à direita em colunas de largura uniforme ('--' para -1)."""
     largura = 2  # largura mínima por causa de '--'
     linhas_texto = []
 
+    # converte os valores para texto e descobre a maior largura
     for linha in matriz:
         fila = []
         for valor in linha:
@@ -48,6 +49,7 @@ def formatar_matriz(matriz):
             fila.append(texto)
         linhas_texto.append(fila)
 
+    # alinha todas as células à direita com a mesma largura
     resultado = []
     for fila in linhas_texto:
         celulas_alinhadas = []
@@ -57,21 +59,21 @@ def formatar_matriz(matriz):
     return "\n".join(resultado)
 
 
+# devolve o deslocamento (dr, dc) para onde o vento empurra o fogo
 def deslocamento_vento(vento):
-    """Devolve (dr, dc) para a direção para ONDE o vento empurra o fogo."""
     if vento == "N":
-        return 1, 0    # Empurra para Sul
+        return 1, 0    # vento de Norte empurra para Sul
     if vento == "S":
-        return -1, 0   # Empurra para Norte
+        return -1, 0   # vento de Sul empurra para Norte
     if vento == "E":
-        return 0, -1   # Empurra para Oeste
+        return 0, -1   # vento de Este empurra para Oeste
     if vento == "W":
-        return 0, 1    # Empurra para Este
+        return 0, 1    # vento de Oeste empurra para Este
     return None
 
 
+# imprime o mapa de risco com '*' nas células que estão a arder
 def mostrar_mapa_fogo(matriz, a_arder):
-    """Imprime o mapa de risco com '*' nas células que estão a arder."""
     for r in range(len(matriz)):
         simbolos = []
         for c in range(len(matriz[0])):
@@ -84,8 +86,9 @@ def mostrar_mapa_fogo(matriz, a_arder):
 
 # ===== TAREFA 1: Load (José Castro) =====
 
+# lê e valida um ficheiro de dados, devolvendo (cabecalho, matriz) ou (None, None)
 def ler_ficheiro(nome_ficheiro):
-    """Lê e valida um ficheiro de dados. Devolve (cabecalho, matriz) ou (None, None)."""
+    # tenta abrir e ler todas as linhas do ficheiro
     try:
         with open(nome_ficheiro, "r", encoding="utf-8") as ficheiro:
             linhas_cruas = ficheiro.readlines()
@@ -96,6 +99,7 @@ def ler_ficheiro(nome_ficheiro):
         print(f"Error: could not read file '{nome_ficheiro}'. Nothing was loaded.")
         return None, None
 
+    # ignora linhas vazias ou só com espaços
     linhas = []
     for linha in linhas_cruas:
         limpa = linha.strip()
@@ -106,6 +110,7 @@ def ler_ficheiro(nome_ficheiro):
         print("Error: incomplete file. Nothing was loaded.")
         return None, None
 
+    # lê e valida o cabeçalho (região; data; hora)
     partes_cabecalho = linhas[0].split(";")
     if len(partes_cabecalho) != 3:
         print("Error: invalid header format. Nothing was loaded.")
@@ -121,6 +126,7 @@ def ler_ficheiro(nome_ficheiro):
 
     cabecalho = (regiao, data, hora)
 
+    # lê e valida as dimensões da matriz
     partes_dim = linhas[1].split()
     if len(partes_dim) != 2:
         print("Error: invalid dimensions line. Nothing was loaded.")
@@ -137,6 +143,7 @@ def ler_ficheiro(nome_ficheiro):
         print("Error: dimensions must be positive. Nothing was loaded.")
         return None, None
 
+    # valida o número de linhas e lê os valores da matriz
     linhas_matriz = linhas[2:]
     if len(linhas_matriz) != num_linhas:
         print(f"Error: file has {len(linhas_matriz)} rows instead of {num_linhas}. Nothing was loaded.")
@@ -157,6 +164,7 @@ def ler_ficheiro(nome_ficheiro):
                 print(f"Error: invalid integer '{tokens[c]}' in row {r}. Nothing was loaded.")
                 return None, None
 
+            # só -1 é permitido como valor negativo (não combustível)
             if valor < -1:
                 print(f"Error: invalid value {valor} in row {r} (the only negative value allowed is -1). Nothing was loaded.")
                 return None, None
@@ -167,11 +175,12 @@ def ler_ficheiro(nome_ficheiro):
     return cabecalho, matriz
 
 
+# pede o ficheiro ao utilizador e só substitui os dados se for válido
 def tarefa_load(cabecalho_atual, matriz_atual):
-    """Pede o nome do ficheiro ao utilizador e só substitui os dados se for válido."""
     nome_ficheiro = input("File name: ").strip()
     novo_cabecalho, nova_matriz = ler_ficheiro(nome_ficheiro)
 
+    # se falhar o carregamento, mantém os dados anteriores
     if nova_matriz is None:
         return cabecalho_atual, matriz_atual
 
@@ -184,8 +193,8 @@ def tarefa_load(cabecalho_atual, matriz_atual):
 
 # ===== TAREFA 2: Display (Tiago Ribeiro) =====
 
+# imprime a matriz alinhada à direita em colunas uniformes
 def display_matrix(matrix):
-    """Imprime a matriz alinhada à direita em colunas de largura uniforme."""
     if not matrix or not matrix[0]:
         print("Error: no matrix loaded.")
         return
@@ -194,8 +203,9 @@ def display_matrix(matrix):
 
 # ===== TAREFA 3: Risk Map (Miguel Bernardes) =====
 
+# cria e imprime o mapa com as letras de nível de risco (L, M, H, V, X, .)
 def tarefa_mapa_risco(matriz):
-    """Cria e imprime a matriz de níveis de risco (L, M, H, V, X, .)."""
+    # converte cada valor numérico para a respetiva letra
     mapa = []
     for linha in matriz:
         nova_linha = []
@@ -211,12 +221,13 @@ def tarefa_mapa_risco(matriz):
 
 # ===== TAREFA 4: Weather Adjustment (Manuel Taboada) =====
 
+# aplica um ajuste percentual às células combustíveis (arredondamento half-up)
 def tarefa_ajuste_meteorologico(matriz):
-    """Aplica um ajuste percentual p às células combustíveis com arredondamento half-up."""
     if not matriz or not matriz[0]:
         print("Error: no matrix loaded.")
         return
 
+    # lê a percentagem (aceita vírgula ou ponto)
     entrada = input("Adjustment percentage: ").strip().replace(",", ".")
     try:
         percentagem = float(entrada)
@@ -224,9 +235,11 @@ def tarefa_ajuste_meteorologico(matriz):
         print("Error: invalid percentage.")
         return
 
+    # verifica se a percentagem é inteira para fazer conta exata
     e_inteiro = (percentagem == int(percentagem))
     p_int = int(percentagem)
 
+    # atualiza apenas as células combustíveis, sem deixar baixar de 0
     for r in range(len(matriz)):
         for c in range(len(matriz[r])):
             valor = matriz[r][c]
@@ -246,6 +259,7 @@ def tarefa_ajuste_meteorologico(matriz):
     else:
         print(f"Adjustment of {percentagem}% applied.")
 
+    # mostra a matriz atualizada e o novo mapa de risco
     display_matrix(matriz)
     print("Risk map:")
     tarefa_mapa_risco(matriz)
@@ -253,14 +267,15 @@ def tarefa_ajuste_meteorologico(matriz):
 
 # ===== TAREFA 5: Statistics (Vitor Amorim) =====
 
+# calcula contagens por nível, média e máximo apenas nas células combustíveis
 def calcular_estatisticas(matriz):
-    """Calcula estatísticas apenas sobre células combustíveis."""
     contagens = {"L": 0, "M": 0, "H": 0, "V": 0, "X": 0}
     total = 0
     soma = 0
     maximo = -1
     pos_maximo = None
 
+    # percorre a matriz ignorando células -1
     for r in range(len(matriz)):
         for c in range(len(matriz[r])):
             valor = matriz[r][c]
@@ -268,6 +283,7 @@ def calcular_estatisticas(matriz):
                 contagens[nivel_risco(valor)] += 1
                 total += 1
                 soma += valor
+                # usa '>' para ficar com a primeira ocorrência em caso de empate
                 if pos_maximo is None or valor > maximo:
                     maximo = valor
                     pos_maximo = (r, c)
@@ -277,8 +293,8 @@ def calcular_estatisticas(matriz):
     return contagens, total, soma / total, maximo, pos_maximo
 
 
+# prepara as linhas de texto das estatísticas (também usada na Tarefa 13)
 def formatar_estatisticas(matriz):
-    """Devolve as linhas de texto das estatísticas (reutilizada pela Tarefa 13)."""
     resultado = calcular_estatisticas(matriz)
     if resultado is None:
         return ["There are no combustible cells."]
@@ -292,6 +308,7 @@ def formatar_estatisticas(matriz):
         ("X", "Maximum"),
     ]
 
+    # calcula a percentagem de cada nível de risco
     linhas = []
     for letra, nome in nomes:
         percentagem = contagens[letra] * 100 / total
@@ -301,8 +318,8 @@ def formatar_estatisticas(matriz):
     return linhas
 
 
+# imprime as estatísticas da matriz carregada
 def tarefa_estatisticas(matriz):
-    """Imprime as estatísticas da matriz carregada."""
     if not matriz or not matriz[0]:
         print("Error: no file loaded.")
         return
@@ -313,8 +330,8 @@ def tarefa_estatisticas(matriz):
 
 # ===== TAREFA 6: Firebreak Candidates (Vitor Amorim) =====
 
+# conta quantas células -1 existem na linha r
 def contar_nao_combustiveis_linha(matriz, r):
-    """Conta o número de células -1 na linha r."""
     conta = 0
     for valor in matriz[r]:
         if valor == -1:
@@ -322,8 +339,8 @@ def contar_nao_combustiveis_linha(matriz, r):
     return conta
 
 
+# conta quantas células -1 existem na coluna c
 def contar_nao_combustiveis_coluna(matriz, c):
-    """Conta o número de células -1 na coluna c."""
     conta = 0
     for r in range(len(matriz)):
         if matriz[r][c] == -1:
@@ -331,13 +348,14 @@ def contar_nao_combustiveis_coluna(matriz, c):
     return conta
 
 
+# devolve as linhas e colunas com pelo menos 50% de células não combustíveis
 def encontrar_aceiros(matriz):
-    """Devolve (linhas, colunas) com pelo menos 50% de células não combustíveis."""
     num_linhas = len(matriz)
     num_colunas = len(matriz[0])
     linhas = []
     colunas = []
 
+    # multiplica por 2 para verificar >= 50% sem usar divisões
     for r in range(num_linhas):
         if 2 * contar_nao_combustiveis_linha(matriz, r) >= num_colunas:
             linhas.append(r)
@@ -349,8 +367,8 @@ def encontrar_aceiros(matriz):
     return linhas, colunas
 
 
+# lista as linhas e colunas candidatas a aceiro natural
 def tarefa_aceiros(matriz):
-    """Lista linhas e colunas candidatas a aceiro natural."""
     if not matriz or not matriz[0]:
         print("Error: no file loaded.")
         return
@@ -369,12 +387,13 @@ def tarefa_aceiros(matriz):
 
 # ===== TAREFA 7: Watchtower Placement (Miguel Bernardes) =====
 
+# encontra a janela K x K com maior média de células combustíveis
 def tarefa_torre_vigia(matriz, K=None):
-    """Encontra a janela K x K com maior média de células combustíveis."""
     numero_linhas = len(matriz)
     numero_colunas = len(matriz[0])
     limite = min(numero_linhas, numero_colunas)
 
+    # lê e valida K (tem de ser ímpar e caber na matriz)
     if K is None:
         entrada = input("Window size K: ").strip()
         try:
@@ -391,11 +410,13 @@ def tarefa_torre_vigia(matriz, K=None):
     melhor_linha = 0
     melhor_coluna = 0
 
+    # testa todas as janelas K x K possíveis
     for linha in range(numero_linhas - K + 1):
         for coluna in range(numero_colunas - K + 1):
             soma = 0
             quantidade = 0
 
+            # soma apenas as células combustíveis dentro da janela atual
             for i in range(linha, linha + K):
                 for j in range(coluna, coluna + K):
                     valor = matriz[i][j]
@@ -403,6 +424,7 @@ def tarefa_torre_vigia(matriz, K=None):
                         soma += valor
                         quantidade += 1
 
+            # arredonda a 2 casas e usa '>' para manter a primeira janela em caso de empate
             if quantidade > 0:
                 media_arredondada = round(soma / quantidade, 2)
                 if melhor_media is None or media_arredondada > melhor_media:
@@ -414,6 +436,7 @@ def tarefa_torre_vigia(matriz, K=None):
         print("No suitable location.")
         return
 
+    # calcula o centro da melhor janela encontrada
     centro_linha = melhor_linha + K // 2
     centro_coluna = melhor_coluna + K // 2
     print(f"Watchtower at ({centro_linha}, {centro_coluna})")
@@ -422,15 +445,17 @@ def tarefa_torre_vigia(matriz, K=None):
 
 # ===== TAREFA 8: Fire Spread - 1 step (José Castro) =====
 
+# executa 1 passo simultâneo de propagação do fogo (também usada na Tarefa 9)
 def propagar_um_passo(matriz, a_arder, vento):
-    """Executa 1 passo simultâneo de propagação do fogo (reutilizada pela Tarefa 9)."""
     num_linhas = len(matriz)
     num_colunas = len(matriz[0])
+    # usa cópia para não misturar o estado atual com o próximo passo
     novo_a_arder = copiar_matriz(a_arder)
 
     vento_dr, vento_dc = deslocamento_vento(vento)
     direcoes = [(-1, 0), (1, 0), (0, -1), (0, 1)]  # N, S, W, E
 
+    # percorre todas as células a arder e testa os 4 vizinhos
     for r in range(num_linhas):
         for c in range(num_colunas):
             if a_arder[r][c]:
@@ -439,6 +464,7 @@ def propagar_um_passo(matriz, a_arder, vento):
                     nc = c + dc
                     if 0 <= nr < num_linhas and 0 <= nc < num_colunas:
                         if not novo_a_arder[nr][nc]:
+                            # H, V e X ardem sempre; M só arde se o vento empurrar nessa direção
                             nivel = nivel_risco(matriz[nr][nc])
                             if nivel in ("H", "V", "X"):
                                 novo_a_arder[nr][nc] = True
@@ -448,11 +474,12 @@ def propagar_um_passo(matriz, a_arder, vento):
     return novo_a_arder
 
 
+# pede a célula de ignição e o vento e mostra 1 passo de propagação
 def tarefa_fire_spread(matriz):
-    """Pede célula de ignição e vento e mostra 1 passo de propagação."""
     num_linhas = len(matriz)
     num_colunas = len(matriz[0])
 
+    # lê e valida as coordenadas de ignição
     try:
         r = int(input("Ignition row: ").strip())
         c = int(input("Ignition column: ").strip())
@@ -468,11 +495,13 @@ def tarefa_fire_spread(matriz):
         print("Error: ignition cell must be combustible.")
         return
 
+    # valida a direção do vento
     vento = input("Wind direction (N, S, E, W): ").strip().upper()
     if deslocamento_vento(vento) is None:
         print("Error: invalid wind direction (use N, S, E or W).")
         return
 
+    # começa o fogo no ponto de ignição e avança 1 passo
     a_arder = criar_matriz_arder(num_linhas, num_colunas)
     a_arder[r][c] = True
     depois_passo = propagar_um_passo(matriz, a_arder, vento)
@@ -483,12 +512,13 @@ def tarefa_fire_spread(matriz):
 
 # ===== TAREFA 9: Full Simulation (Manuel Taboada) =====
 
+# repete a propagação passo a passo até o fogo estabilizar (usada na Tarefa 16)
 def simular_incendio(matriz, r, c, vento):
-    """Repete propagar_um_passo até estabilizar (reutilizada pela Tarefa 16)."""
     a_arder = criar_matriz_arder(len(matriz), len(matriz[0]))
     a_arder[r][c] = True
     passos = 0
 
+    # continua enquanto houver células novas a arder
     while True:
         novo_a_arder = propagar_um_passo(matriz, a_arder, vento)
         if novo_a_arder == a_arder:
@@ -499,8 +529,8 @@ def simular_incendio(matriz, r, c, vento):
     return a_arder, passos
 
 
+# corre a simulação completa até nada mudar e mostra os resultados
 def tarefa_full_simulation(matriz):
-    """Executa a simulação completa até nada mudar."""
     if not matriz or not matriz[0]:
         print("Error: no file loaded.")
         return
@@ -508,6 +538,7 @@ def tarefa_full_simulation(matriz):
     num_linhas = len(matriz)
     num_colunas = len(matriz[0])
 
+    # lê e valida as coordenadas de ignição
     try:
         r = int(input("Ignition row: ").strip())
         c = int(input("Ignition column: ").strip())
@@ -523,6 +554,7 @@ def tarefa_full_simulation(matriz):
         print("Error: ignition cell must be combustible.")
         return
 
+    # valida a direção do vento
     vento = input("Wind direction (N, S, E, W): ").strip().upper()
     if deslocamento_vento(vento) is None:
         print("Error: invalid wind direction (use N, S, E or W).")
@@ -530,6 +562,7 @@ def tarefa_full_simulation(matriz):
 
     a_arder, passos = simular_incendio(matriz, r, c, vento)
 
+    # conta quantas células combustíveis ficaram ardidas
     total = 0
     ardidas = 0
     for i in range(num_linhas):
@@ -548,8 +581,8 @@ def tarefa_full_simulation(matriz):
 
 # ===== TAREFA 10: Multi-day Evolution (Tiago Ribeiro) =====
 
+# ordena a lista de registos por data e hora (bubble sort)
 def ordenar_registos_cronologicamente(registos):
-    """Ordena a lista de (nome_ficheiro, cabecalho, matriz) por (data, hora)."""
     n = len(registos)
     for i in range(n - 1):
         for j in range(n - 1 - i):
@@ -560,13 +593,14 @@ def ordenar_registos_cronologicamente(registos):
     return registos
 
 
+# calcula a percentagem de células cujo nível mudou entre duas medições
 def comparar_niveis_consecutivos(matriz_ant, matriz_atual):
-    """Percentagem de células cujo nível mudou, ignorando -1 em qualquer medição."""
     num_linhas = len(matriz_ant)
     num_colunas = len(matriz_ant[0])
     alteracoes = 0
     validas = 0
 
+    # só compara células que sejam combustíveis nas duas medições
     for r in range(num_linhas):
         for c in range(num_colunas):
             v_ant = matriz_ant[r][c]
@@ -581,12 +615,13 @@ def comparar_niveis_consecutivos(matriz_ant, matriz_atual):
     return (alteracoes * 100.0) / validas
 
 
+# devolve as 3 células com maior subida entre a primeira e a última medição
 def top_3_maiores_subidas(matriz_inicial, matriz_final):
-    """Devolve as 3 células com maior subida entre a primeira e última medição."""
     num_linhas = len(matriz_inicial)
     num_colunas = len(matriz_inicial[0])
     variacoes = []
 
+    # calcula a diferença em todas as células combustíveis nas duas medições
     for r in range(num_linhas):
         for c in range(num_colunas):
             v_ini = matriz_inicial[r][c]
@@ -595,6 +630,7 @@ def top_3_maiores_subidas(matriz_inicial, matriz_final):
                 diferenca = v_fim - v_ini
                 variacoes.append((diferenca, r, c, v_ini, v_fim))
 
+    # ordena da maior subida para a menor (desempate por linha e depois coluna)
     n = len(variacoes)
     for i in range(n - 1):
         for j in range(n - 1 - i):
@@ -608,13 +644,14 @@ def top_3_maiores_subidas(matriz_inicial, matriz_final):
     return variacoes[:3]
 
 
+# carrega todos os .txt de uma pasta e analisa a evolução ao longo do tempo
 def tarefa_evolucao_multidia():
-    """Carrega todos os .txt de uma pasta e analisa a evolução cronológica."""
     pasta = input("Folder path: ").strip()
     if not os.path.isdir(pasta):
         print(f"Error: folder '{pasta}' does not exist.")
         return
 
+    # lê os .txt válidos da pasta e verifica se têm todos as mesmas dimensões
     ficheiros = os.listdir(pasta)
     registos = []
     dimensoes_esperadas = None
@@ -644,6 +681,7 @@ def tarefa_evolucao_multidia():
         print("Error: at least 2 valid .txt files are required in the folder.")
         return
 
+    # ordena cronologicamente e lista as medições
     registos = ordenar_registos_cronologicamente(registos)
 
     print("Measurements in chronological order:")
@@ -652,12 +690,14 @@ def tarefa_evolucao_multidia():
         _, data, hora = cab
         print(f"{k + 1}. {data} {hora} ({nome_fich})")
 
+    # compara cada medição com a seguinte
     for k in range(len(registos) - 1):
         _, cab_ant, mat_ant = registos[k]
         _, cab_seg, mat_seg = registos[k + 1]
         pct = comparar_niveis_consecutivos(mat_ant, mat_seg)
         print(f"Change {cab_ant[1]} {cab_ant[2]} -> {cab_seg[1]} {cab_seg[2]}: {pct:.2f}% of cells changed level")
 
+    # mostra as 3 células que mais subiram da primeira para a última medição
     print("Top 3 rises from the first to the last measurement:")
     top3 = top_3_maiores_subidas(registos[0][2], registos[-1][2])
     if len(top3) == 0:
@@ -670,11 +710,12 @@ def tarefa_evolucao_multidia():
 
 # ===== TAREFA 11: Shortest Evacuation Route (Miguel Bernardes) =====
 
+# encontra a rota mais curta até à fronteira usando BFS só por células L e M
 def tarefa_rota_evacuacao(matriz, linha_vila=None, coluna_vila=None):
-    """Encontra a rota mais curta (BFS) por células L/M até à fronteira."""
     numero_linhas = len(matriz)
     numero_colunas = len(matriz[0])
 
+    # lê e valida as coordenadas iniciais da aldeia
     if linha_vila is None or coluna_vila is None:
         try:
             linha_vila = int(input("Village row: ").strip())
@@ -687,11 +728,13 @@ def tarefa_rota_evacuacao(matriz, linha_vila=None, coluna_vila=None):
         print("No safe route")
         return
 
+    # a própria célula de partida tem de ser segura (nível L ou M)
     valor = matriz[linha_vila][coluna_vila]
     if valor == -1 or valor >= 40:
         print("No safe route")
         return
 
+    # se já estiver na fronteira, a rota tem 0 passos
     if (
         linha_vila == 0
         or linha_vila == numero_linhas - 1
@@ -702,6 +745,7 @@ def tarefa_rota_evacuacao(matriz, linha_vila=None, coluna_vila=None):
         print("Steps: 0")
         return
 
+    # pesquisa em largura (BFS) para garantir o caminho mais curto
     fila = [(linha_vila, coluna_vila)]
     caminhos = {(linha_vila, coluna_vila): [(linha_vila, coluna_vila)]}
     direcoes = [(-1, 0), (0, 1), (1, 0), (0, -1)]
@@ -713,6 +757,7 @@ def tarefa_rota_evacuacao(matriz, linha_vila=None, coluna_vila=None):
         linha, coluna = fila.pop(0)
         dist_atual = len(caminhos[(linha, coluna)]) - 1
 
+        # para de explorar assim que chega a distâncias maiores que a mínima encontrada
         if distancia_minima is not None and dist_atual >= distancia_minima:
             break
 
@@ -722,11 +767,13 @@ def tarefa_rota_evacuacao(matriz, linha_vila=None, coluna_vila=None):
             if 0 <= nl < numero_linhas and 0 <= nc < numero_colunas:
                 nova_pos = (nl, nc)
                 if nova_pos not in caminhos:
+                    # só avança por células seguras (valores entre 0 e 39)
                     novo_valor = matriz[nl][nc]
                     if 0 <= novo_valor <= 39:
                         novo_caminho = caminhos[(linha, coluna)] + [nova_pos]
                         caminhos[nova_pos] = novo_caminho
 
+                        # se atingiu a fronteira, guarda como destino candidato
                         if (
                             nl == 0
                             or nl == numero_linhas - 1
@@ -738,6 +785,7 @@ def tarefa_rota_evacuacao(matriz, linha_vila=None, coluna_vila=None):
                         else:
                             fila.append(nova_pos)
 
+    # em caso de empate na distância, escolhe o destino com menor (linha, coluna)
     if fronteiras_minimas:
         melhor_destino = min(fronteiras_minimas)
         melhor_caminho = caminhos[melhor_destino]
@@ -753,13 +801,14 @@ def tarefa_rota_evacuacao(matriz, linha_vila=None, coluna_vila=None):
 
 # ===== TAREFA 12: Fuel Clusters (Manuel Taboada) =====
 
+# explora um grupo ligado nas 4 direções com valores >= minimo
 def explorar_cluster(matriz, visitadas, r, c, minimo):
-    """Explora um componente conexo (4 direções) acima do limiar."""
     pendentes = [(r, c)]
     visitadas[r][c] = True
     tamanho = 0
     direcoes = [(-1, 0), (1, 0), (0, -1), (0, 1)]
 
+    # usa uma pilha para visitar todos os vizinhos ligados do mesmo cluster
     while pendentes:
         linha, coluna = pendentes.pop()
         tamanho += 1
@@ -775,12 +824,13 @@ def explorar_cluster(matriz, visitadas, r, c, minimo):
     return tamanho
 
 
+# conta e ordena os grupos de células combustíveis acima do nível pedido
 def tarefa_fuel_clusters(matriz):
-    """Conta e ordena grupos de células combustíveis acima do limiar."""
     if not matriz or not matriz[0]:
         print("Error: no file loaded.")
         return
 
+    # pede o nível mínimo e converte para o valor numérico de corte
     nivel = input("Threshold level (L, M, H, V, X): ").strip().upper()
     limites = {"L": 0, "M": 20, "H": 40, "V": 60, "X": 80}
 
@@ -792,6 +842,7 @@ def tarefa_fuel_clusters(matriz):
     num_linhas = len(matriz)
     num_colunas = len(matriz[0])
 
+    # matriz auxiliar para não contar a mesma célula duas vezes
     visitadas = []
     for _ in range(num_linhas):
         visitadas.append([False] * num_colunas)
@@ -800,11 +851,13 @@ def tarefa_fuel_clusters(matriz):
     maior = 0
     primeira_celula = None
 
+    # percorre a grelha e inicia um cluster novo sempre que encontra célula válida
     for r in range(num_linhas):
         for c in range(num_colunas):
             if not visitadas[r][c] and matriz[r][c] >= minimo:
                 tamanho = explorar_cluster(matriz, visitadas, r, c, minimo)
                 tamanhos.append(tamanho)
+                # usa '>' para ficar com o primeiro cluster em ordem de leitura no empate
                 if tamanho > maior:
                     maior = tamanho
                     primeira_celula = (r, c)
@@ -821,8 +874,8 @@ def tarefa_fuel_clusters(matriz):
 
 # ===== TAREFA 13: Report File (José Castro) =====
 
+# converte o valor da célula no símbolo especial pedido para o relatório
 def simbolo_relatorio(valor):
-    """Converte o valor da célula no símbolo especial do relatório (. : + * # ~)."""
     nivel = nivel_risco(valor)
     if nivel == "L":
         return "."
@@ -837,8 +890,8 @@ def simbolo_relatorio(valor):
     return "~"
 
 
+# devolve o mapa de símbolos (. : + * # ~) formatado como texto
 def formatar_mapa_simbolos(matriz):
-    """Devolve o mapa de símbolos (. : + * # ~) como string."""
     linhas_texto = []
     for linha in matriz:
         simbolos = []
@@ -848,13 +901,14 @@ def formatar_mapa_simbolos(matriz):
     return "\n".join(linhas_texto)
 
 
+# gera e grava o relatório completo num ficheiro indicado pelo utilizador
 def tarefa_report_file(cabecalho, matriz):
-    """Escreve o relatório completo num ficheiro fornecido pelo utilizador."""
     nome_ficheiro = input("Report file name: ").strip()
     if nome_ficheiro == "":
         print("Error: invalid file name.")
         return
 
+    # monta o texto final com cabeçalho, matriz, mapa de símbolos e estatísticas
     regiao, data, hora = cabecalho
     estatisticas_texto = "\n".join(formatar_estatisticas(matriz))
 
@@ -868,6 +922,7 @@ def tarefa_report_file(cabecalho, matriz):
         f"{estatisticas_texto}\n"
     )
 
+    # tenta criar/escrever o ficheiro de relatório
     try:
         with open(nome_ficheiro, "w", encoding="utf-8") as ficheiro:
             ficheiro.write(conteudo)
@@ -878,8 +933,8 @@ def tarefa_report_file(cabecalho, matriz):
 
 # ===== TAREFA 14: Firefighting Teams (Tiago Ribeiro) =====
 
+# conta quantos dos 8 vizinhos de (r, c) têm nível H, V ou X (>= 40)
 def contar_vizinhos_risco_alto(matriz, r, c):
-    """Conta quantos dos 8 vizinhos de (r, c) têm nível H, V ou X (>= 40)."""
     num_linhas = len(matriz)
     num_colunas = len(matriz[0])
     contador = 0
@@ -895,8 +950,8 @@ def contar_vizinhos_risco_alto(matriz, r, c):
     return contador
 
 
+# converte (r, c) e os seus vizinhos H, V ou X (8 direções) para -1
 def aplicar_contencao(matriz, r, c):
-    """Converte (r, c) e os seus vizinhos H, V ou X (8 direções) em -1."""
     num_linhas = len(matriz)
     num_colunas = len(matriz[0])
     matriz[r][c] = -1
@@ -914,8 +969,8 @@ def aplicar_contencao(matriz, r, c):
     return contidas
 
 
+# escolhe a célula combustível com mais vizinhos H/V/X (desempate por linha e coluna)
 def encontrar_melhor_celula(matriz):
-    """Escolhe a célula combustível com mais vizinhos H/V/X (desempate row-major)."""
     num_linhas = len(matriz)
     num_colunas = len(matriz[0])
     melhor_pos = None
@@ -925,6 +980,7 @@ def encontrar_melhor_celula(matriz):
         for c in range(num_colunas):
             if matriz[r][c] >= 0:
                 vizinhos = contar_vizinhos_risco_alto(matriz, r, c)
+                # usa '>' para ficar com a primeira posição em ordem de leitura no empate
                 if vizinhos > max_vizinhos:
                     max_vizinhos = vizinhos
                     melhor_pos = (r, c)
@@ -932,12 +988,13 @@ def encontrar_melhor_celula(matriz):
     return melhor_pos, max_vizinhos
 
 
+# posiciona até N equipas numa cópia da matriz, criando aceiros (-1)
 def tarefa_equipas_combate(matriz):
-    """Posiciona até N equipas numa cópia da matriz, criando aceiros (-1)."""
     if not matriz or not matriz[0]:
         print("Error: no file loaded.")
         return
 
+    # lê e valida o número de equipas
     entrada = input("Number of firefighting teams (N): ").strip()
     try:
         n_equipas = int(entrada)
@@ -949,8 +1006,10 @@ def tarefa_equipas_combate(matriz):
         print("Error: number of teams must be positive.")
         return
 
+    # usa cópia para não estragar a matriz original
     matriz_copia = copiar_matriz(matriz)
 
+    # coloca uma equipa de cada vez enquanto houver zonas de risco alto para conter
     for equipa in range(1, n_equipas + 1):
         melhor_pos, num_vizinhos = encontrar_melhor_celula(matriz_copia)
         if melhor_pos is None or num_vizinhos == 0:
@@ -969,8 +1028,8 @@ def tarefa_equipas_combate(matriz):
 
 # ===== TAREFA 15: Safest Crossing Route (Vitor Amorim) =====
 
+# devolve os valores combustíveis distintos da matriz ordenados por ordem crescente
 def valores_combustiveis_ordenados(matriz):
-    """Devolve lista ordenada (sem repetições) dos valores combustíveis."""
     valores = []
     for linha in matriz:
         for v in linha:
@@ -980,20 +1039,22 @@ def valores_combustiveis_ordenados(matriz):
     return valores
 
 
+# faz BFS a partir da coluna 0 passando apenas por células combustíveis <= limiar
 def explorar_ate_limiar(matriz, limiar):
-    """BFS da coluna 0 até às células alcançáveis com valor <= limiar."""
     num_linhas = len(matriz)
     num_colunas = len(matriz[0])
     pais = []
     for _ in range(num_linhas):
         pais.append([None] * num_colunas)
 
+    # começa por todas as células válidas na primeira coluna (lado Oeste)
     fila = []
     for r in range(num_linhas):
         if matriz[r][0] != -1 and matriz[r][0] <= limiar:
             pais[r][0] = (-1, -1)
             fila.append((r, 0))
 
+    # expande nas 4 direções e guarda o pai de cada célula para reconstruir a rota
     direcoes = [(-1, 0), (0, 1), (1, 0), (0, -1)]
     i = 0
     while i < len(fila):
@@ -1009,8 +1070,8 @@ def explorar_ate_limiar(matriz, limiar):
     return pais
 
 
+# segue os pais desde o destino até à coluna 0 e inverte o caminho
 def reconstruir_caminho(pais, destino):
-    """Reconstrói a rota do destino até à coluna 0."""
     caminho = []
     atual = destino
     while atual != (-1, -1):
@@ -1020,11 +1081,12 @@ def reconstruir_caminho(pais, destino):
     return caminho
 
 
+# testa limiares por ordem crescente até conseguir atravessar de Oeste para Este
 def travessia_mais_segura(matriz):
-    """Determina a travessia Oeste -> Este de menor perigo máximo."""
     num_linhas = len(matriz)
     ultima_coluna = len(matriz[0]) - 1
 
+    # o primeiro limiar que chegar à última coluna dá o menor perigo máximo possível
     for limiar in valores_combustiveis_ordenados(matriz):
         pais = explorar_ate_limiar(matriz, limiar)
         for r in range(num_linhas):
@@ -1033,8 +1095,8 @@ def travessia_mais_segura(matriz):
     return None
 
 
+# imprime a rota de travessia mais segura de Oeste para Este
 def tarefa_travessia_segura(matriz):
-    """Imprime a rota de travessia mais segura Oeste -> Este."""
     if not matriz or not matriz[0]:
         print("Error: no file loaded.")
         return
@@ -1054,8 +1116,8 @@ def tarefa_travessia_segura(matriz):
 
 # ===== TAREFA 16: Firebreak Test (José Castro) =====
 
+# devolve uma cópia da matriz com uma linha ('R') ou coluna ('C') posta a -1
 def aplicar_aceiro(matriz, tipo, indice):
-    """Devolve uma cópia da matriz com a linha ('R') ou coluna ('C') convertida para -1."""
     copia = copiar_matriz(matriz)
     if tipo == "R":
         for c in range(len(copia[0])):
@@ -1066,8 +1128,8 @@ def aplicar_aceiro(matriz, tipo, indice):
     return copia
 
 
+# verifica se a aldeia ardeu (células L ou -1 nunca ardem)
 def aldeia_arde(matriz, a_arder_final, aldeia):
-    """Verifica se a aldeia ardeu (células L ou -1 nunca ardem)."""
     vr, vc = aldeia
     nivel = nivel_risco(matriz[vr][vc])
     if nivel == "." or nivel == "L":
@@ -1075,11 +1137,12 @@ def aldeia_arde(matriz, a_arder_final, aldeia):
     return a_arder_final[vr][vc]
 
 
+# compara a simulação completa sem aceiro e com o aceiro proposto
 def tarefa_firebreak_test(matriz):
-    """Compara a simulação completa com e sem aceiro artificial."""
     num_linhas = len(matriz)
     num_colunas = len(matriz[0])
 
+    # lê e valida o aceiro (formato 'R indice' ou 'C indice')
     partes = input("Firebreak (e.g. R 3 or C 2): ").strip().upper().split()
     if len(partes) != 2 or partes[0] not in ("R", "C"):
         print("Error: invalid firebreak format (use 'R index' or 'C index').")
@@ -1099,6 +1162,7 @@ def tarefa_firebreak_test(matriz):
         print("Error: firebreak column is outside the grid.")
         return
 
+    # lê e valida a célula de ignição
     try:
         ig_r = int(input("Ignition row: ").strip())
         ig_c = int(input("Ignition column: ").strip())
@@ -1113,6 +1177,7 @@ def tarefa_firebreak_test(matriz):
         print("Error: ignition cell must be combustible.")
         return
 
+    # lê e valida a posição da aldeia
     try:
         v_r = int(input("Village row: ").strip())
         v_c = int(input("Village column: ").strip())
@@ -1124,6 +1189,7 @@ def tarefa_firebreak_test(matriz):
         print("Error: village cell is outside the grid.")
         return
 
+    # o aceiro não pode passar por cima da ignição nem da aldeia
     if tipo == "R" and (indice == ig_r or indice == v_r):
         print("Error: firebreak cannot cover the ignition cell or the village.")
         return
@@ -1131,6 +1197,7 @@ def tarefa_firebreak_test(matriz):
         print("Error: firebreak cannot cover the ignition cell or the village.")
         return
 
+    # valida a direção do vento
     vento = input("Wind direction (N, S, E, W): ").strip().upper()
     if deslocamento_vento(vento) is None:
         print("Error: invalid wind direction (use N, S, E or W).")
@@ -1139,6 +1206,7 @@ def tarefa_firebreak_test(matriz):
     ignicao = (ig_r, ig_c)
     aldeia = (v_r, v_c)
 
+    # corre a simulação original e depois a simulação com o aceiro aplicado
     final_sem, _ = simular_incendio(matriz, ignicao[0], ignicao[1], vento)
     arde_sem = aldeia_arde(matriz, final_sem, aldeia)
 
@@ -1146,6 +1214,7 @@ def tarefa_firebreak_test(matriz):
     final_com, _ = simular_incendio(matriz_com_aceiro, ignicao[0], ignicao[1], vento)
     arde_com = aldeia_arde(matriz_com_aceiro, final_com, aldeia)
 
+    # mostra os resultados e conclui se o aceiro protegeu a aldeia
     if arde_sem:
         print("Without firebreak: the village burns.")
     else:
@@ -1166,6 +1235,7 @@ def tarefa_firebreak_test(matriz):
 
 # ===== MENU PRINCIPAL =====
 
+# imprime as opções disponíveis no menu principal
 def mostrar_menu():
     print("\n===== Forest Fire Risk Monitoring =====")
     print("1  - Load file")
@@ -1187,6 +1257,7 @@ def mostrar_menu():
     print("0  - Exit")
 
 
+# ciclo principal que mostra o menu e guarda os dados carregados
 def main():
     cabecalho = None
     matriz = None
@@ -1198,10 +1269,12 @@ def main():
         if opcao == "0":
             print("Exiting...")
             break
+        # opção 1 carrega um ficheiro e opção 10 lê diretamente uma pasta
         elif opcao == "1":
             cabecalho, matriz = tarefa_load(cabecalho, matriz)
         elif opcao == "10":
             tarefa_evolucao_multidia()
+        # as restantes tarefas precisam de uma matriz já carregada
         elif opcao in ("2", "3", "4", "5", "6", "7", "8", "9", "11", "12", "13", "14", "15", "16"):
             if cabecalho is None or matriz is None:
                 print("Error: no file loaded. Please load a file first (option 1).")

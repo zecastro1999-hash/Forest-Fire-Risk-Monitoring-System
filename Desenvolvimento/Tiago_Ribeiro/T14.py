@@ -7,9 +7,15 @@ for _pasta in ("José_Castro", "Tiago_Ribeiro", "Miguel Bernardes"):
     if _caminho not in sys.path:
         sys.path.append(_caminho)
 
+<<<<<<< HEAD:Tiago_Ribeiro/T14.py
 from T2 import formatar_matriz
 from Miguel_Bernardes.T3 import tarefa_mapa_risco
 from José_Castro.T8 import copiar_matriz
+=======
+from Desenvolvimento.Tiago_Ribeiro.T2 import formatar_matriz
+from T3 import tarefa_mapa_risco
+from T8 import copiar_matriz
+>>>>>>> 55110728523b8c80c80a148cbaf275d3e4036d3e:Desenvolvimento/Tiago_Ribeiro/T14.py
 
 
 def contar_vizinhos_risco_alto(matriz, r, c):
